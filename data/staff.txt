@@ -1,0 +1,6 @@
+# username, password, role, full name (made-up demo accounts)
+owner, owner123, OWNER, Olivia Owner
+admin, admin123, ADMINISTRATOR, Adam Admin
+reception, reception123, RECEPTIONIST, Rachel Reception
+jack, barber123, BARBER, Jack Fadeson
+sam, barber123, BARBER, Sam Clipper

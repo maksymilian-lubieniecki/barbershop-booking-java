@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>io.github.maksymilianlubieniecki</groupId>
+    <groupId>barbershop</groupId>
     <artifactId>barbershop-booking</artifactId>
     <version>1.0.0</version>
     <name>Barbershop Booking System (Java)</name>
@@ -13,7 +13,7 @@
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <main.class>io.github.maksymilianlubieniecki.barbershop.Main</main.class>
+        <main.class>barbershop.Main</main.class>
     </properties>
 
     <dependencies>
