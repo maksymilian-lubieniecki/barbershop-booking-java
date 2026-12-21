@@ -1,0 +1,6 @@
+# name, phone, email (made-up, leave phone or email empty if there isn't one)
+Ciaran Doyle, 07700900001, ciaran@example.com
+Tom Hughes, 07700900002,
+Aoife Kelly, , aoife@example.com
+Daniel Wright, 07700900004, dan.w@example.com
+Mateusz Nowak, 07700900005,
