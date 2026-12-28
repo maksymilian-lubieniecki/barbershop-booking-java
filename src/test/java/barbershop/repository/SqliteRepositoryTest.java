@@ -3,6 +3,7 @@ package barbershop.repository;
 import barbershop.model.Appointment;
 import barbershop.model.AppointmentStatus;
 import barbershop.model.Client;
+import barbershop.model.Employee;
 import barbershop.model.Role;
 import barbershop.model.Treatment;
 import barbershop.model.User;
@@ -10,6 +11,7 @@ import barbershop.repository.sqlite.DataAccessException;
 import barbershop.repository.sqlite.Database;
 import barbershop.repository.sqlite.SqliteAppointmentRepository;
 import barbershop.repository.sqlite.SqliteClientRepository;
+import barbershop.repository.sqlite.SqliteEmployeeRepository;
 import barbershop.repository.sqlite.SqliteTreatmentRepository;
 import barbershop.repository.sqlite.SqliteUserRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -54,6 +56,17 @@ class SqliteRepositoryTest {
         assertEquals("Jack", users.findByUsername("JACK").orElseThrow().fullName());
         assertEquals(1, users.findBarbers().size());
         assertFalse(db.isEmpty());
+    }
+
+    @Test
+    void savingAnEmployeeTwiceUpdatesTheirPay() {
+        var employees = new SqliteEmployeeRepository(db);
+        User jack = users.save(new User(0, "jack", "hash", Role.BARBER, "Jack"));
+        Employee e = employees.save(new Employee(jack.id(), "07700900105", "", LocalDate.of(2026, 12, 7), 0, 0));
+        employees.save(e.withPay(1300, 40));
+
+        assertEquals(1, employees.findAll().size());
+        assertEquals(52_000, employees.findByUserId(jack.id()).orElseThrow().totalPayPence());
     }
 
     @Test

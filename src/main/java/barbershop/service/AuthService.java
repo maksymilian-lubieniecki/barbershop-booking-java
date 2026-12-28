@@ -29,10 +29,23 @@ public class AuthService {
         if (currentUser == null || !currentUser.can(Permission.MANAGE_STAFF)) {
             throw new AuthException("You don't have permission to add staff");
         }
-        if (role == Role.OWNER && currentUser.role() != Role.OWNER) {
-            throw new AuthException("Only the owner can create another owner account");
+        if (role == Role.OWNER && users.findAll().stream().anyMatch(u -> u.role() == Role.OWNER)) {
+            throw new AuthException("There is already an owner");
         }
         return createAccount(username, password, role, fullName);
+    }
+
+    public void resetPassword(User currentUser, int userId, String newPassword) {
+        if (currentUser == null || !currentUser.can(Permission.MANAGE_STAFF)) {
+            throw new AuthException("You don't have permission to reset passwords");
+        }
+        User user = users.findById(userId)
+                .orElseThrow(() -> new AuthException("No user with id " + userId));
+        if (user.role() == Role.OWNER && currentUser.role() != Role.OWNER) {
+            throw new AuthException("Only the owner can reset the owner's password");
+        }
+        checkPassword(newPassword);
+        users.save(new User(user.id(), user.username(), hash(newPassword), user.role(), user.fullName()));
     }
 
     // Used when setting up a new shop, before anyone can sign in
@@ -41,16 +54,23 @@ public class AuthService {
         if (!username.matches("[A-Za-z0-9._]{3,20}")) {
             throw new AuthException("Username must be 3–20 letters, numbers, dots or underscores");
         }
-        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
-            throw new AuthException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters");
-        }
+        checkPassword(password);
         if (fullName == null || fullName.isBlank()) {
             throw new AuthException("Full name is required");
         }
         if (users.findByUsername(username).isPresent()) {
             throw new AuthException("Username '" + username + "' is already taken");
         }
-        String hash = BCrypt.hashpw(password, BCrypt.gensalt());
-        return users.save(new User(0, username, hash, role, fullName.strip()));
+        return users.save(new User(0, username, hash(password), role, fullName.strip()));
+    }
+
+    private static void checkPassword(String password) {
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+            throw new AuthException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters");
+        }
+    }
+
+    private static String hash(String password) {
+        return BCrypt.hashpw(password, BCrypt.gensalt());
     }
 }

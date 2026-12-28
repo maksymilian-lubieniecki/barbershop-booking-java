@@ -2,6 +2,7 @@ package barbershop.service;
 
 import barbershop.model.Appointment;
 import barbershop.model.AppointmentStatus;
+import barbershop.model.Client;
 import barbershop.model.OpeningHours;
 import barbershop.model.Permission;
 import barbershop.model.Treatment;
@@ -42,16 +43,47 @@ public class BookingService {
 
     public Appointment book(User staff, int clientId, int barberId, int treatmentId, LocalDateTime start) {
         require(staff, Permission.BOOK_APPOINTMENTS, "book appointments");
-
-        // CHECK THEY ALL EXIST
         clients.findById(clientId)
                 .orElseThrow(() -> new BookingException("No client with id " + clientId));
+        return save(clientId, barberId, treatmentId, start);
+    }
+
+    // A customer booking for themselves, without signing in. Someone who has booked before is matched by email
+    public Appointment bookOnline(String name, String phone, String email,
+                                  int barberId, int treatmentId, LocalDateTime start) {
+        if (phone == null || phone.isBlank() || email == null || email.isBlank()) {
+            throw new BookingException("Please enter both a phone number and an email address");
+        }
+        Client client = clients.findByEmail(email).orElse(null);
+        if (client == null) {
+            // Check the slot first so a failed booking doesn't leave a new client behind
+            Client newClient = new Client(0, name, phone, email);
+            checkSlot(barberId, treatmentId, start);
+            client = clients.save(newClient);
+        }
+        return save(client.id(), barberId, treatmentId, start);
+    }
+
+    private Appointment save(int clientId, int barberId, int treatmentId, LocalDateTime start) {
+        Treatment treatment = checkSlot(barberId, treatmentId, start);
+        LocalDateTime end = start.plusMinutes(treatment.durationMinutes());
+
+        boolean clientBusy = appointments.findByClient(clientId).stream()
+                .anyMatch(a -> a.isActive() && a.overlaps(start, end));
+        if (clientBusy) {
+            throw new BookingException("This client already has an appointment at that time");
+        }
+        return appointments.save(new Appointment(0, clientId, barberId, treatmentId, start,
+                treatment.durationMinutes(), treatment.pricePence(), AppointmentStatus.BOOKED));
+    }
+
+    // Everything that has to be true whoever is booking. Returns the treatment so it isn't looked up twice
+    private Treatment checkSlot(int barberId, int treatmentId, LocalDateTime start) {
         User barber = users.findById(barberId)
                 .filter(User::isBarber)
                 .orElseThrow(() -> new BookingException("No barber with id " + barberId));
         Treatment treatment = treatments.findById(treatmentId)
                 .orElseThrow(() -> new BookingException("No treatment with id " + treatmentId));
-
         LocalDateTime end = start.plusMinutes(treatment.durationMinutes());
 
         // CHECK THE TIME
@@ -70,15 +102,7 @@ public class BookingService {
         if (barberBusy) {
             throw new BookingException(barber.fullName() + " already has an appointment at that time");
         }
-        boolean clientBusy = appointments.findByClient(clientId).stream()
-                .anyMatch(a -> a.isActive() && a.overlaps(start, end));
-        if (clientBusy) {
-            throw new BookingException("This client already has an appointment at that time");
-        }
-
-        Appointment appointment = new Appointment(0, clientId, barberId, treatmentId, start,
-                treatment.durationMinutes(), treatment.pricePence(), AppointmentStatus.BOOKED);
-        return appointments.save(appointment);
+        return treatment;
     }
 
     public Appointment cancel(User staff, int appointmentId) {
@@ -133,13 +157,10 @@ public class BookingService {
         return free;
     }
 
-    // A barber sees only their own day; reception and managers can see anyone's
-    public List<Appointment> schedule(User staff, int barberId, LocalDate date) {
-        boolean ownSchedule = staff.id() == barberId && staff.can(Permission.VIEW_OWN_SCHEDULE);
-        if (!ownSchedule) {
-            require(staff, Permission.VIEW_ALL_APPOINTMENTS, "view other barbers' appointments");
-        }
-        return appointments.findByBarberAndDate(barberId, date);
+    // The signed-in barber's own appointments for a day
+    public List<Appointment> mySchedule(User staff, LocalDate date) {
+        require(staff, Permission.VIEW_OWN_SCHEDULE, "view a barber schedule");
+        return appointments.findByBarberAndDate(staff.id(), date);
     }
 
     public List<Appointment> day(User staff, LocalDate date) {

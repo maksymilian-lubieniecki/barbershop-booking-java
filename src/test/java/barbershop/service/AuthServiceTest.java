@@ -52,12 +52,28 @@ class AuthServiceTest {
     }
 
     @Test
-    void onlyStaffManagersCanRegisterAndOnlyTheOwnerCanCreateOwners() {
+    void onlyStaffManagersCanRegisterAndThereIsOneOwner() {
         User barber = auth.createAccount("jack", "barber123", Role.BARBER, "Jack");
         User admin = auth.createAccount("adam", "admin1234", Role.ADMINISTRATOR, "Adam");
 
         assertThrows(AuthException.class, () -> auth.register(barber, "sam", "barber123", Role.BARBER, "Sam"));
         assertThrows(AuthException.class, () -> auth.register(admin, "boss2", "owner1234", Role.OWNER, "Boss"));
+        assertThrows(AuthException.class, () -> auth.register(owner, "boss2", "owner1234", Role.OWNER, "Boss"));
         assertDoesNotThrow(() -> auth.register(admin, "sam", "barber123", Role.BARBER, "Sam"));
+    }
+
+    @Test
+    void resettingAPasswordReplacesTheOldOne() {
+        User jack = auth.createAccount("jack", "barber123", Role.BARBER, "Jack");
+        auth.resetPassword(owner, jack.id(), "new-password");
+
+        assertThrows(AuthException.class, () -> auth.login("jack", "barber123"));
+        assertEquals(jack.id(), auth.login("jack", "new-password").id());
+    }
+
+    @Test
+    void onlyTheOwnerCanResetTheOwnersPassword() {
+        User admin = auth.createAccount("adam", "admin1234", Role.ADMINISTRATOR, "Adam");
+        assertThrows(AuthException.class, () -> auth.resetPassword(admin, owner.id(), "new-password"));
     }
 }

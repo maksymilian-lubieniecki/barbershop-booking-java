@@ -1,5 +1,6 @@
 # name, minutes, price
-Haircut, 30, 15.00
-Skin fade, 45, 20.00
-Beard trim, 15, 8.00
-Cut and beard, 60, 25.00
+Hair Cut, 30, 15.00
+Beard Trim, 15, 10.00
+Shave, 15, 12.00
+Hair Cut + Beard Trim, 45, 22.00
+Full Service, 60, 28.00

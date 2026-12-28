@@ -9,6 +9,7 @@ public interface ClientRepository {
     // Inserts a new client (id 0) or updates an existing one
     Client save(Client client);
     Optional<Client> findById(int id);
+    Optional<Client> findByEmail(String email);
     List<Client> findAll();
     // Case-insensitive search on name, phone or email
     List<Client> search(String text);
