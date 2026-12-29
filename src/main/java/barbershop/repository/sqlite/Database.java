@@ -18,6 +18,15 @@ public final class Database implements AutoCloseable {
                 full_name     TEXT NOT NULL
             )""",
             """
+            CREATE TABLE IF NOT EXISTS employees (
+                user_id      INTEGER PRIMARY KEY REFERENCES users(id),
+                phone        TEXT NOT NULL DEFAULT '',
+                email        TEXT NOT NULL DEFAULT '',
+                date_made    TEXT NOT NULL,
+                wage_pence   INTEGER NOT NULL DEFAULT 0,
+                hours_worked INTEGER NOT NULL DEFAULT 0
+            )""",
+            """
             CREATE TABLE IF NOT EXISTS clients (
                 id    INTEGER PRIMARY KEY AUTOINCREMENT,
                 name  TEXT NOT NULL,

@@ -5,15 +5,17 @@ import java.util.Set;
 
 import static barbershop.model.Permission.*;
 
-// Each role lists what it can do, so the rest of the code only has to ask can(...)
+// Same access as the Python version. The rest of the code only has to ask can(...)
 public enum Role {
-    OWNER("Owner", EnumSet.allOf(Permission.class)),
+    OWNER("Owner",
+            EnumSet.complementOf(EnumSet.of(VIEW_OWN_SCHEDULE))),
     ADMINISTRATOR("Administrator",
-            EnumSet.of(BOOK_APPOINTMENTS, VIEW_ALL_APPOINTMENTS, COMPLETE_APPOINTMENTS, MANAGE_CLIENTS, MANAGE_STAFF)),
+            EnumSet.complementOf(EnumSet.of(VIEW_OWN_SCHEDULE))),
     RECEPTIONIST("Receptionist",
-            EnumSet.of(BOOK_APPOINTMENTS, VIEW_ALL_APPOINTMENTS, MANAGE_CLIENTS)),
+            EnumSet.of(BOOK_APPOINTMENTS, VIEW_ALL_APPOINTMENTS, MANAGE_CLIENTS, VIEW_STAFF, VIEW_REPORTS)),
     BARBER("Barber",
-            EnumSet.of(VIEW_OWN_SCHEDULE, COMPLETE_APPOINTMENTS));
+            EnumSet.of(BOOK_APPOINTMENTS, VIEW_ALL_APPOINTMENTS, VIEW_OWN_SCHEDULE, COMPLETE_APPOINTMENTS,
+                    MANAGE_CLIENTS));
 
     private final String displayName;
     private final Set<Permission> permissions;

@@ -2,11 +2,13 @@ package barbershop.support;
 
 import barbershop.model.Appointment;
 import barbershop.model.Client;
+import barbershop.model.Employee;
 import barbershop.model.Role;
 import barbershop.model.Treatment;
 import barbershop.model.User;
 import barbershop.repository.AppointmentRepository;
 import barbershop.repository.ClientRepository;
+import barbershop.repository.EmployeeRepository;
 import barbershop.repository.TreatmentRepository;
 import barbershop.repository.UserRepository;
 
@@ -40,6 +42,17 @@ public final class InMemoryRepositories {
         public List<User> findBarbers() { return data.values().stream().filter(u -> u.role() == Role.BARBER).toList(); }
     }
 
+    public static class Employees implements EmployeeRepository {
+        private final Map<Integer, Employee> data = new LinkedHashMap<>();
+
+        public Employee save(Employee e) {
+            data.put(e.userId(), e);
+            return e;
+        }
+        public Optional<Employee> findByUserId(int userId) { return Optional.ofNullable(data.get(userId)); }
+        public List<Employee> findAll() { return List.copyOf(data.values()); }
+    }
+
     public static class Clients implements ClientRepository {
         private final Map<Integer, Client> data = new LinkedHashMap<>();
         private int nextId = 1;
@@ -50,6 +63,9 @@ public final class InMemoryRepositories {
             return saved;
         }
         public Optional<Client> findById(int id) { return Optional.ofNullable(data.get(id)); }
+        public Optional<Client> findByEmail(String email) {
+            return data.values().stream().filter(c -> c.email().equalsIgnoreCase(email.strip())).findFirst();
+        }
         public List<Client> findAll() { return List.copyOf(data.values()); }
         public List<Client> search(String text) {
             String t = text.toLowerCase();

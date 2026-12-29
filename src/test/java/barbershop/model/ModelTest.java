@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,8 +49,8 @@ class ModelTest {
     @Test
     void rolesHaveTheRightPermissions() {
         assertTrue(Role.OWNER.can(Permission.VIEW_REPORTS));
-        assertFalse(Role.RECEPTIONIST.can(Permission.VIEW_REPORTS));
-        assertFalse(Role.BARBER.can(Permission.BOOK_APPOINTMENTS));
+        assertFalse(Role.RECEPTIONIST.can(Permission.MANAGE_PAYSLIPS));
+        assertFalse(Role.BARBER.can(Permission.VIEW_REPORTS));
         assertTrue(Role.BARBER.can(Permission.VIEW_OWN_SCHEDULE));
     }
 
@@ -57,5 +58,18 @@ class ModelTest {
     void formatsMoney() {
         assertEquals("£12.50", Money.format(1250));
         assertEquals("£0.05", Money.format(5));
+    }
+
+    @Test
+    void readsMoney() {
+        assertEquals(1250, Money.parse("12.50"));
+        assertThrows(ArithmeticException.class, () -> Money.parse("12.505"));
+    }
+
+    @Test
+    void totalPayIsWageTimesHours() {
+        var e = new Employee(1, "", "", LocalDate.of(2026, 12, 7), 2050, 40);
+        assertEquals(82_000, e.totalPayPence());
+        assertThrows(IllegalArgumentException.class, () -> e.withPay(2050, 100));
     }
 }

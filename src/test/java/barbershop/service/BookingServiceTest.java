@@ -31,6 +31,7 @@ class BookingServiceTest {
     private static final LocalDate MONDAY = NOW.toLocalDate();
 
     private InMemoryRepositories.Appointments appointments;
+    private InMemoryRepositories.Clients clients;
     private BookingService service;
     private User receptionist;
     private User barber;
@@ -43,7 +44,7 @@ class BookingServiceTest {
     @BeforeEach
     void setUp() {
         var users = new InMemoryRepositories.Users();
-        var clients = new InMemoryRepositories.Clients();
+        clients = new InMemoryRepositories.Clients();
         var treatments = new InMemoryRepositories.Treatments();
         appointments = new InMemoryRepositories.Appointments();
 
@@ -131,9 +132,34 @@ class BookingServiceTest {
     }
 
     @Test
-    void barbersCannotBookAppointments() {
+    void someoneNotSignedInCannotUseTheStaffBooking() {
         assertThrows(BookingException.class, () ->
-                service.book(barber, client.id(), barber.id(), haircut.id(), MONDAY.atTime(10, 0)));
+                service.book(null, client.id(), barber.id(), haircut.id(), MONDAY.atTime(10, 0)));
+    }
+
+    @Test
+    void customersCanBookOnline() {
+        Appointment a = service.bookOnline("Aoife Kelly", "07700900003", "aoife@example.com",
+                barber.id(), haircut.id(), MONDAY.atTime(10, 0));
+        assertEquals("Aoife Kelly", clients.findById(a.clientId()).orElseThrow().name());
+    }
+
+    @Test
+    void aReturningCustomerIsNotAddedTwice() {
+        Appointment first = service.bookOnline("Aoife Kelly", "07700900003", "aoife@example.com",
+                barber.id(), haircut.id(), MONDAY.atTime(10, 0));
+        Appointment second = service.bookOnline("Aoife Kelly", "07700900003", "Aoife@Example.com",
+                barber.id(), haircut.id(), MONDAY.atTime(11, 0));
+        assertEquals(first.clientId(), second.clientId());
+    }
+
+    @Test
+    void aFailedOnlineBookingDoesNotSaveTheClient() {
+        bookAt(10, 0);
+        int before = clients.findAll().size();
+        assertThrows(BookingException.class, () -> service.bookOnline("Aoife Kelly", "07700900003",
+                "aoife@example.com", barber.id(), haircut.id(), MONDAY.atTime(10, 0)));
+        assertEquals(before, clients.findAll().size());
     }
 
     @Test
@@ -168,9 +194,11 @@ class BookingServiceTest {
     }
 
     @Test
-    void barbersSeeOnlyTheirOwnSchedule() {
-        assertDoesNotThrow(() -> service.schedule(barber, barber.id(), MONDAY));
-        assertThrows(BookingException.class, () -> service.schedule(barber, otherBarber.id(), MONDAY));
+    void myScheduleShowsOnlyYourOwnAppointments() {
+        bookAt(10, 0);
+        assertEquals(1, service.mySchedule(barber, MONDAY).size());
+        assertTrue(service.mySchedule(otherBarber, MONDAY).isEmpty());
+        assertThrows(BookingException.class, () -> service.mySchedule(receptionist, MONDAY));
     }
 
     // Same data, but with the clock moved on

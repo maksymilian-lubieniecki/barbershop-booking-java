@@ -1,16 +1,20 @@
 package barbershop;
 
 import barbershop.model.Client;
+import barbershop.model.Employee;
+import barbershop.model.Money;
 import barbershop.model.OpeningHours;
 import barbershop.model.Role;
 import barbershop.model.Treatment;
+import barbershop.model.User;
+import barbershop.repository.EmployeeRepository;
 import barbershop.service.AuthService;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,8 +44,7 @@ final class TextFiles {
     static List<Treatment> treatments() {
         List<Treatment> treatments = new ArrayList<>();
         read("treatments.txt", 3, parts -> {
-            int pence = new BigDecimal(parts[2]).movePointRight(2).intValueExact();
-            treatments.add(new Treatment(0, parts[0], Integer.parseInt(parts[1]), pence));
+            treatments.add(new Treatment(0, parts[0], Integer.parseInt(parts[1]), Money.parse(parts[2])));
         });
         return treatments;
     }
@@ -52,9 +55,12 @@ final class TextFiles {
         return clients;
     }
 
-    static void createStaff(AuthService auth) {
-        read("staff.txt", 4, parts ->
-                auth.createAccount(parts[0], parts[1], Role.valueOf(parts[2].toUpperCase()), parts[3]));
+    static void createStaff(AuthService auth, EmployeeRepository employees, LocalDate dateMade) {
+        read("staff.txt", 8, parts -> {
+            User user = auth.createAccount(parts[0], parts[1], Role.valueOf(parts[2].toUpperCase()), parts[3]);
+            employees.save(new Employee(user.id(), parts[4], parts[5], dateMade,
+                    Money.parse(parts[6]), Integer.parseInt(parts[7])));
+        });
     }
 
     private interface LineReader {

@@ -1,5 +1,7 @@
 package barbershop.ui;
 
+import barbershop.model.Money;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -59,6 +61,23 @@ public class Input {
             }
             out.printf("  Enter a number from %d to %d.%n", min, max);
         }
+    }
+
+    // An amount in pounds, returned in pence
+    public int money(String prompt) {
+        while (true) {
+            try {
+                return Money.parse(text(prompt));
+            } catch (ArithmeticException | NumberFormatException e) {
+                out.println("  Enter an amount like 12.50.");
+            }
+        }
+    }
+
+    // Shows the current value and keeps it if nothing is typed
+    public String edit(String prompt, String current) {
+        String value = text(prompt + " [" + current + "]");
+        return value.isEmpty() ? current : value;
     }
 
     // Accepts "2026-12-07", or "today" / "tomorrow"

@@ -1,6 +1,7 @@
-# username, password, role, full name (made-up demo accounts)
-owner, owner123, OWNER, Olivia Owner
-admin, admin123, ADMINISTRATOR, Adam Admin
-reception, reception123, RECEPTIONIST, Rachel Reception
-jack, barber123, BARBER, Jack Fadeson
-sam, barber123, BARBER, Sam Clipper
+# username, password, role, full name, phone, email, hourly wage, hours worked (made-up demo accounts)
+owner, owner123, OWNER, Jay Miller, 07700900101, jay.miller@example.com, 0.00, 0
+admin, admin123, ADMINISTRATOR, Jaron Johnson, 07700900102, jaron.johnson@example.com, 14.50, 40
+reception, reception123, RECEPTIONIST, Dominika Grey, 07700900103, dominika.grey@example.com, 12.50, 30
+nate, barber123, BARBER, Nate Big, 07700900104, nate.big@example.com, 13.00, 38
+jack, barber123, BARBER, Jack Smith, 07700900105, jack.smith@example.com, 13.00, 40
+peter, barber123, BARBER, Peter Field, 07700900106, peter.field@example.com, 12.75, 20

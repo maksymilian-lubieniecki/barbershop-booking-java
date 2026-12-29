@@ -51,6 +51,11 @@ public class SqliteClientRepository implements ClientRepository {
     }
 
     @Override
+    public Optional<Client> findByEmail(String email) {
+        return query("SELECT * FROM clients WHERE email = ? COLLATE NOCASE", email.strip()).stream().findFirst();
+    }
+
+    @Override
     public List<Client> findAll() {
         return query("SELECT * FROM clients ORDER BY name COLLATE NOCASE");
     }
